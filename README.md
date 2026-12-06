@@ -1,9 +1,6 @@
-# Mel-Spectrogram Speech Command Classifier (MTech PMI — Project 4)
+# Mel-Spectrogram Speech Command Classifier 
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Sandeepdatla1404/Mel-spectrogram/blob/main/notebooks/Mel_Spectrogram_Speech_Classifier_Colab.ipynb)
-[![GitHub Pages Demo](https://img.shields.io/badge/Demo-GitHub.io-0284c7)](https://sandeepdatla1404.github.io/Mel-spectrogram/)
-![PyTorch](https://img.shields.io/badge/PyTorch-2.1+-ee4c2c?logo=pytorch&logoColor=white)
-![License](https://img.shields.io/badge/Course-MTech%20PMI-blue)
 
 End-to-end speech command recognition system processing raw 16 kHz audio into 2D Log-Mel Spectrograms, classifying 10 spoken command words with a custom PyTorch `nn.Module` 2D CNN, analyzing noise-robust audio augmentations (SpecAugment, AWGN, Time Shift), and benchmarking against self-supervised **Wav2Vec 2.0** (`facebook/wav2vec2-base`).
 
@@ -43,7 +40,7 @@ mel-spectrogram-speech-classifier/
 │       └── plotting.py                       # Publication-quality plots for Tasks 1–5
 ├── reports/
 │   ├── task3_wav2vec2_architecture.md        # Task 3 architectural paper on Wav2Vec 2.0
-│   └── final_project_report.md               # Complete MTech project report (Tasks 1–5)
+│   └── final_project_report.md               # Complete project report (Tasks 1–5)
 ├── presentations/                            # 3 course presentation decks (Tasks 1-2, 3, 4-5)
 ├── docs/                                     # GitHub Pages (github.io) interactive demo site
 ├── outputs/
