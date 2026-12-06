@@ -46,9 +46,9 @@ print("PyTorch:", torch.__version__, "| CUDA available:", torch.cuda.is_availabl
 if torch.cuda.is_available():
     print("GPU:", torch.cuda.get_device_name(0))
 
-# Replace with your GitHub repository URL after pushing!
-REPO_URL = "https://github.com/YOUR_USERNAME/mel-spectrogram-speech-classifier.git"
-REPO_DIR = "/content/mel-spectrogram-speech-classifier"
+# GitHub repository URL for this project
+REPO_URL = "https://github.com/Sandeepdatla1404/Mel-spectrogram.git"
+REPO_DIR = "/content/Mel-spectrogram"
 
 if os.path.exists("configs/config.py"):
     print("Already inside project repository:", os.getcwd())

@@ -1,6 +1,7 @@
 # Mel-Spectrogram Speech Command Classifier (MTech PMI — Project 4)
 
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/YOUR_USERNAME/mel-spectrogram-speech-classifier/blob/main/notebooks/Mel_Spectrogram_Speech_Classifier_Colab.ipynb)
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Sandeepdatla1404/Mel-spectrogram/blob/main/notebooks/Mel_Spectrogram_Speech_Classifier_Colab.ipynb)
+[![GitHub Pages Demo](https://img.shields.io/badge/Demo-GitHub.io-0284c7)](https://sandeepdatla1404.github.io/Mel-spectrogram/)
 ![PyTorch](https://img.shields.io/badge/PyTorch-2.1+-ee4c2c?logo=pytorch&logoColor=white)
 ![License](https://img.shields.io/badge/Course-MTech%20PMI-blue)
 
