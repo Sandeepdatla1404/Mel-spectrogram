@@ -1,0 +1,20 @@
+# Python / Virtual Environment
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Downloaded Datasets & HuggingFace Cache
+/data/
+*.tar.gz
+/.cache/
+
+# Large model checkpoints (keep lightweight JSON/CSV metrics & figures)
+outputs/checkpoints/*.pt
+outputs/checkpoints/*.pth
+outputs/checkpoints/*.bin
+outputs/checkpoints/*.safetensors
+
+# macOS
+.DS_Store

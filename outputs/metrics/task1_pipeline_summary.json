@@ -1,0 +1,101 @@
+{
+  "target_commands": [
+    "yes",
+    "no",
+    "up",
+    "down",
+    "left",
+    "right",
+    "on",
+    "off",
+    "stop",
+    "go"
+  ],
+  "audio_config": {
+    "sample_rate": 16000,
+    "num_samples": 16000,
+    "n_fft": 400,
+    "hop_length": 160,
+    "n_mels": 64,
+    "mel_tensor_shape": [
+      1,
+      64,
+      101
+    ]
+  },
+  "split_totals": {
+    "training": 30769,
+    "validation": 3703,
+    "testing": 4074
+  },
+  "split_class_counts": {
+    "training": {
+      "yes": 3228,
+      "no": 3130,
+      "up": 2948,
+      "down": 3134,
+      "left": 3037,
+      "right": 3019,
+      "on": 3086,
+      "off": 2970,
+      "stop": 3111,
+      "go": 3106
+    },
+    "validation": {
+      "yes": 397,
+      "no": 406,
+      "up": 350,
+      "down": 377,
+      "left": 352,
+      "right": 363,
+      "on": 363,
+      "off": 373,
+      "stop": 350,
+      "go": 372
+    },
+    "testing": {
+      "yes": 419,
+      "no": 405,
+      "up": 425,
+      "down": 406,
+      "left": 412,
+      "right": 396,
+      "on": 396,
+      "off": 402,
+      "stop": 411,
+      "go": 402
+    }
+  },
+  "inspected_samples": [
+    {
+      "label": "yes",
+      "orig_samples": 16000,
+      "orig_sample_rate": 16000,
+      "mel_shape": [
+        1,
+        64,
+        101
+      ]
+    },
+    {
+      "label": "stop",
+      "orig_samples": 13375,
+      "orig_sample_rate": 16000,
+      "mel_shape": [
+        1,
+        64,
+        101
+      ]
+    },
+    {
+      "label": "go",
+      "orig_samples": 11889,
+      "orig_sample_rate": 16000,
+      "mel_shape": [
+        1,
+        64,
+        101
+      ]
+    }
+  ]
+}

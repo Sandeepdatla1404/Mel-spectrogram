@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mel-Spectrogram Speech Command Classifier | MTech PMI Project 4</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="hero">
+    <div class="container">
+      <span class="badge">Principles of Machine Intelligence · Project 4 (Speech)</span>
+      <h1>Mel-Spectrogram Audio Classifier vs. Wav2Vec 2.0</h1>
+      <p class="subtitle">
+        End-to-end 10-class Speech Commands v0.02 recognition pipeline comparing a custom 2D CNN
+        trained on time-frequency Log-Mel Spectrograms against self-supervised 1D Wav2Vec 2.0 representations,
+        with SpecAugment &amp; noise-robustness ablations.
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="#interactive-demo">Try Live Mel-Spectrogram Explorer</a>
+        <a class="btn" href="https://colab.research.google.com/" target="_blank" rel="noopener">Open Colab Notebook</a>
+        <a class="btn" href="#task5">View Benchmark Results</a>
+      </div>
+    </div>
+  </header>
+
+  <nav class="toc">
+    <div class="container">
+      <a href="#overview">Overview</a>
+      <a href="#interactive-demo">Interactive Explorer</a>
+      <a href="#task1">Task 1: Audio Pipeline</a>
+      <a href="#task2">Task 2: 2D CNN</a>
+      <a href="#task3">Task 3: Wav2Vec 2.0 Theory</a>
+      <a href="#task4">Task 4: Augmentations</a>
+      <a href="#task5">Task 5: Benchmark</a>
+    </div>
+  </nav>
+
+  <main class="container">
+    <section id="overview">
+      <h2>Project Snapshot</h2>
+      <p class="section-lead">
+        10 target spoken commands: <code>yes</code>, <code>no</code>, <code>up</code>, <code>down</code>,
+        <code>left</code>, <code>right</code>, <code>on</code>, <code>off</code>, <code>stop</code>, <code>go</code> (16 kHz, 1.0s clips).
+      </p>
+      <div class="kpi-grid">
+        <div class="card">
+          <div class="kpi-label">Custom 2D CNN Clean Acc</div>
+          <div class="kpi-value" id="kpiCnnAcc">--%</div>
+          <div class="kpi-sub">15 epochs · Adam + CrossEntropy</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">CNN Model Footprint</div>
+          <div class="kpi-value" id="kpiCnnSize">-- MB</div>
+          <div class="kpi-sub" id="kpiCnnParams">-- params</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">CNN Inference Latency</div>
+          <div class="kpi-value" id="kpiCnnLat">-- ms</div>
+          <div class="kpi-sub">Per 1-second audio clip</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Wav2Vec 2.0 Baseline Acc</div>
+          <div class="kpi-value" id="kpiW2vAcc">--%</div>
+          <div class="kpi-sub">facebook/wav2vec2-base (94.4M params)</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="interactive-demo">
+      <h2>Interactive Browser Mel-Spectrogram Explorer</h2>
+      <p class="section-lead">
+        Runs 100% client-side using Web Audio API, a Radix-2 FFT (512-pt Hann window, 10 ms hop),
+        and a 64-bin Mel triangular filterbank (20 Hz – 7,600 Hz). Speak into your microphone, upload any audio file, or synthesize a test sweep.
+      </p>
+      <div class="card">
+        <div class="demo-controls">
+          <button class="btn btn-primary" id="btnSynth">Synthesize Speech-Like Sweep</button>
+          <button class="btn" id="btnRecord">Record Microphone (1.2s)</button>
+          <label class="btn">
+            Upload Audio File
+            <input type="file" id="audioFileInput" accept="audio/*" hidden />
+          </label>
+          <span class="status-pill" id="demoStatus">Initializing...</span>
+        </div>
+        <div class="grid-2">
+          <div>
+            <p class="kpi-label">Time-Domain Waveform (16,000 samples @ 16 kHz)</p>
+            <canvas id="waveCanvas" width="520" height="190"></canvas>
+          </div>
+          <div>
+            <p class="kpi-label">Log-Mel Spectrogram (64 Mel Bins × Time Frames)</p>
+            <canvas id="melCanvas" width="520" height="190"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="task1">
+      <h2>Task 1: Audio Processing Pipeline</h2>
+      <p class="section-lead">
+        Raw waveforms loaded with <code>torchaudio</code>, standardized to 16,000 samples (zero-padded or center-cropped),
+        and transformed into <code>(1, 64, 101)</code> Log-Mel Spectrograms.
+      </p>
+      <div class="grid-2">
+        <div class="card figure-card">
+          <img src="assets/task1_waveforms_spectrograms.png" alt="Waveforms and Mel-Spectrograms for yes, stop, go" />
+          <p class="figure-caption">Waveforms (top) and dB-scaled Mel-Spectrograms (bottom) for "yes", "stop", and "go".</p>
+        </div>
+        <div class="card figure-card">
+          <img src="assets/task1_dataset_distribution.png" alt="Speech Commands 10-class split distribution" />
+          <p class="figure-caption">Official Speech Commands v0.02 training, validation, and test class counts.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="task2">
+      <h2>Task 2: Custom 2D CNN Classifier</h2>
+      <p class="section-lead">
+        4-block 2D Convolutional Neural Network built from scratch using <code>torch.nn.Module</code>
+        without pre-trained image backbones.
+      </p>
+      <div class="arch-flow">
+        <div class="arch-box">Input (1×64×101)</div><span class="arch-arrow">→</span>
+        <div class="arch-box">Conv2d(32) + BN + ReLU + Pool</div><span class="arch-arrow">→</span>
+        <div class="arch-box">Conv2d(64) + BN + ReLU + Pool</div><span class="arch-arrow">→</span>
+        <div class="arch-box">Conv2d(128) + BN + ReLU + Pool</div><span class="arch-arrow">→</span>
+        <div class="arch-box">Conv2d(256) + BN + ReLU + Pool</div><span class="arch-arrow">→</span>
+        <div class="arch-box">GAP + MLP(128→10)</div>
+      </div>
+      <div class="grid-2">
+        <div class="card figure-card">
+          <img src="assets/task2_cnn_training_curves.png" alt="Task 2 CNN Training Curves" />
+          <p class="figure-caption">15-epoch Cross-Entropy Loss &amp; Accuracy curves (Adam, lr=1e-3).</p>
+        </div>
+        <div class="card figure-card">
+          <img src="assets/task2_cnn_confusion_matrix.png" alt="Task 2 CNN Confusion Matrix" />
+          <p class="figure-caption">10-class test confusion matrix for the baseline 2D CNN.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="task3">
+      <h2>Task 3: Wav2Vec 2.0 Architectural Breakdown</h2>
+      <p class="section-lead">
+        Independent theoretical analysis and from-scratch PyTorch implementation of Wav2Vec 2.0's
+        1D Temporal Feature Encoder, Gumbel-Softmax Product Quantizer, and InfoNCE Contrastive Loss.
+      </p>
+      <div class="card">
+        <div class="arch-flow">
+          <div class="arch-box">Raw 16 kHz Audio (B, 16000)</div><span class="arch-arrow">→</span>
+          <div class="arch-box">7-Layer 1D Conv Encoder (stride 320 → 49 frames)</div><span class="arch-arrow">→</span>
+          <div class="arch-box">Span Masking + 12L Transformer</div><span class="arch-arrow">→</span>
+          <div class="arch-box">InfoNCE Contrastive Loss vs. Gumbel-Softmax VQ</div>
+        </div>
+        <p class="figure-caption">
+          See <code>reports/task3_wav2vec2_architecture.md</code> for full mathematical derivations and
+          <code>src/models/wav2vec2_components.py</code> for unit-tested PyTorch reference code.
+        </p>
+      </div>
+    </section>
+
+    <section id="task4">
+      <h2>Task 4: Audio Augmentation Experiments</h2>
+      <p class="section-lead">
+        Evaluating SpecAugment (Frequency &amp; Time Masking), Additive Gaussian Background Noise (5–20 dB SNR),
+        and Random Time Shifts (±100 ms) across Clean and Noisy AWGN test splits.
+      </p>
+      <div class="card" style="margin-bottom: 1.25rem; overflow-x: auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Training Regime</th>
+              <th>Clean Test</th>
+              <th>20 dB SNR</th>
+              <th>10 dB SNR</th>
+              <th>5 dB SNR</th>
+              <th>0 dB SNR</th>
+            </tr>
+          </thead>
+          <tbody id="task4TableBody">
+            <tr><td colspan="6">Loading Task 4 metrics...</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card figure-card">
+        <img src="assets/task4_augmentation_robustness.png" alt="Task 4 Augmentation Robustness Plot" />
+        <p class="figure-caption">Clean vs. Noisy SNR accuracy comparison across augmentation strategies.</p>
+      </div>
+    </section>
+
+    <section id="task5">
+      <h2>Task 5: Benchmark vs. Pre-Trained Wav2Vec 2.0</h2>
+      <p class="section-lead">
+        Comparing our lightweight 2D Mel-Spectrogram CNN against Hugging Face's <code>facebook/wav2vec2-base</code>
+        across accuracy, per-clip inference latency, and model storage footprint.
+      </p>
+      <div class="card" style="margin-bottom: 1.25rem; overflow-x: auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Model</th>
+              <th>Parameters</th>
+              <th>Size (MB)</th>
+              <th>Latency / Clip</th>
+              <th>Clean Acc</th>
+              <th>10 dB Noisy Acc</th>
+            </tr>
+          </thead>
+          <tbody id="task5TableBody">
+            <tr><td colspan="6">Loading Task 5 benchmark...</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="grid-2">
+        <div class="card figure-card">
+          <img src="assets/task5_baseline_benchmark.png" alt="Task 5 Baseline Benchmark Plot" />
+          <p class="figure-caption">Accuracy, latency (ms), and storage footprint (MB) trade-offs.</p>
+        </div>
+        <div class="card figure-card">
+          <img src="assets/task5_wav2vec2_confusion_matrix.png" alt="Wav2Vec 2.0 Confusion Matrix" />
+          <p class="figure-caption">Wav2Vec 2.0 baseline test confusion matrix across all 10 commands.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      Principles of Machine Intelligence — MTech Project 4 (Speech: Mel-Spectrogram Audio Classifier)
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
